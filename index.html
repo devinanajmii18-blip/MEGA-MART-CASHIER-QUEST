@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>MEGA MART — My Little Supermarket</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Press Start 2P',monospace,sans-serif;font-size:11px;color:#5a3a4a;background:#bde3ff;user-select:none}
+#c3{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:none;overflow:auto;background:repeating-conic-gradient(#ffc9dc 0 25%,#fff0f5 0 50%) 0 0/48px 48px;flex-direction:column;align-items:center;padding:16px;z-index:10}
+.scr.on{display:flex}
+h1{font-size:clamp(20px,5vw,40px);color:#ff5f8f;text-shadow:3px 3px #fff,5px 5px #ffb3cb;margin:10px 0;text-align:center}
+.sub{color:#4a90c2;text-align:center;margin-bottom:14px;line-height:1.6}
+.btn{font-family:inherit;font-size:clamp(11px,2.6vw,15px);border:4px solid #5a3a4a;box-shadow:0 6px #5a3a4a;padding:14px 18px;margin:9px;cursor:pointer;color:#5a3a4a;background:#fff;border-radius:6px;min-width:220px;transition:.1s}
+.btn:hover{transform:translateY(-3px)}.btn:active{transform:translateY(4px);box-shadow:0 2px #5a3a4a}
+.sm{min-width:0;padding:8px 10px;margin:3px;font-size:10px;box-shadow:0 3px #5a3a4a}
+.pk{background:#ff8fb3}.bl{background:#8fd0ff}.yl{background:#ffe88a}.mn{background:#a8f0cf}.pe{background:#ffd3b0}
+.deco{position:fixed;font-size:42px;animation:fl 3s infinite ease-in-out;pointer-events:none;z-index:11}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+#modal{position:fixed;inset:0;background:#5a3a4a99;display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
+#modal.on{display:flex}
+.box{background:#fff8fb;border:5px solid #5a3a4a;border-radius:10px;padding:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;line-height:1.7;box-shadow:0 8px #5a3a4a}
+.box h2{color:#ff5f8f;margin:4px 0 10px;font-size:15px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;background:#fff;border:3px solid #5a3a4a;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;color:#5a3a4a}
+.opt:hover{background:#e8f6ff}.opt.x{opacity:.25;pointer-events:none}.opt.r{background:#a8f0cf}.opt.w{background:#ffb3b3}
+.bar{height:14px;background:#ddd;border:3px solid #5a3a4a;border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#ff8fb3;width:100%}
+#hud{position:fixed;top:6px;left:6px;right:6px;display:none;z-index:20;pointer-events:none;flex-wrap:wrap;gap:6px}
+#hud>div{background:#fff8fbdd;border:3px solid #5a3a4a;border-radius:8px;padding:6px 9px;font-size:10px}
+#bot{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);display:none;z-index:20;flex-wrap:wrap;justify-content:center}
+#prompt{position:fixed;top:30%;left:50%;transform:translateX(-50%);display:none;z-index:21}
+#joy{position:fixed;left:14px;bottom:80px;width:110px;height:110px;border-radius:50%;background:#ffffff77;border:4px solid #5a3a4a;display:none;z-index:20;touch-action:none}
+#joy i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#ff8fb3;border:3px solid #5a3a4a}
+#mb{position:fixed;right:10px;bottom:80px;display:none;z-index:20}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#ffe88a;border:4px solid #5a3a4a;padding:10px;border-radius:8px;z-index:90;display:none}
+.ban{font-size:clamp(20px,6vw,36px);text-align:center;margin:6px}.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.face{font-size:70px;text-align:center;animation:pop .5s}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}}
+.it{display:inline-block;border:3px solid #5a3a4a;border-radius:8px;padding:8px;margin:4px;background:#fff;cursor:pointer;text-align:center;font-size:10px}.it.sel{background:#ffe88a;transform:scale(1.1)}.it.dn{opacity:.3;pointer-events:none}
+.laser{height:5px;background:red;box-shadow:0 0 10px red;width:0;transition:width .35s;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{border:3px solid #5a3a4a;border-radius:8px;padding:8px;margin:5px;background:#fff;flex:1 1 200px}
+input[type=text]{font-family:inherit;padding:10px;border:3px solid #5a3a4a;border-radius:6px;width:100%}
+#pv{width:min(90vw,380px);height:min(50vh,420px);border:5px solid #5a3a4a;border-radius:10px;background:#d8f0ff}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cg button{font-size:30px;padding:8px;border:3px solid #5a3a4a;background:#fff;border-radius:8px;cursor:pointer}
+</style></head><body>
+<canvas id="c3"></canvas>
+<div id="hud"></div><div id="bot"></div><div id="prompt"></div><div id="joy"><i></i></div><div id="mb"></div><div id="toast"></div>
+
+<div class="scr on" id="menu">
+<div class="deco" style="left:4%;top:8%">🛒</div><div class="deco" style="right:5%;top:10%;animation-delay:.5s">🍬</div><div class="deco" style="left:6%;bottom:10%;animation-delay:1s">🥛</div><div class="deco" style="right:6%;bottom:12%;animation-delay:1.5s">🍞</div><div class="deco" style="left:45%;top:2%;animation-delay:.8s">🍓</div><div class="deco" style="right:22%;bottom:3%;animation-delay:.3s">📟</div>
+<h1>MAIN MENU</h1><h1 style="font-size:clamp(14px,3vw,22px)">🛒 MEGA MART 🎀</h1>
+<div class="sub">MY LITTLE SUPERMARKET<br>Shop • Scan • Learn • Earn</div>
+<button class="btn pk" onclick="play()">LET'S PLAY!</button>
+<button class="btn bl" onclick="avatarScr()">MY AVATAR</button>
+<button class="btn yl" onclick="skillShop()">SKILL SHOP</button>
+<button class="btn mn" onclick="options()">OPTIONS</button>
+<div class="sub" style="margin-top:auto">MEGA MART — THIS GAME BY DEVINA NAJMI — 12.1</div>
+</div>
+<div class="scr" id="avs"><h1>MY AVATAR</h1><canvas id="pv"></canvas>
+<div class="row" style="margin:6px"><span>Zoom</span><input type="range" id="zm" min="3" max="8" step=".1" value="5"></div>
+<div class="box" id="avc" style="max-width:640px"></div>
+<button class="btn pk" onclick="saveAv()">SIMPAN AVATAR</button><button class="btn bl" onclick="show('menu')">KEMBALI</button></div>
+<div id="modal"><div class="box" id="mbx"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),K='megamart_dn121b';
+const def=()=>({name:'',coins:500,hair:1,hc:1,out:1,acc:[0,1,0,0,0,0,0],skills:{},eq:{},xp:0,store:{},done:{},ach:{},served:0,hist:[],music:1,sfx:1,vol:.6,tut:0,cert:null,fast:0});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S)S=def();const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};sv();
+const lvl=()=>1+Math.floor(S.xp/100),slv=()=>1+Math.floor(S.served/5);
+/* ===== AUDIO ===== */
+let AC;function au(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}
+function tn(f,d,ty,v,w,mus){if(!AC||!(mus?S.music:S.sfx))return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(w||0);o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.18*(v||1)*S.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+const SFX={click:[[700,.06]],beep:[[1800,.15]],ok:[[660,.1],[880,.1],[1320,.2]],bad:[[300,.2,'sawtooth'],[200,.3,'sawtooth']],coin:[[1200,.08],[1700,.18]],door:[[500,.1,'sine'],[700,.15,'sine']],lvl:[[523,.1],[659,.1],[784,.1],[1047,.3]],pick:[[900,.05]]};
+function sfx(n){au();(SFX[n]||[]).forEach((a,i)=>tn(a[0],a[1],a[2],1,i*.1))}
+const mel=[523,659,784,659,880,784,659,523,587,698,880,698,784,659,587,392],bas=[262,262,196,196,220,220,175,175];let mi=0;
+setInterval(()=>{if(!AC||!S.music)return;tn(mel[mi%16],.2,'triangle',.9,0,1);if(mi%2==0)tn(bas[(mi>>1)%8]/2,.35,'sine',1.2,0,1);mi++},260);
+/* ===== QUESTIONS (w,q,benar,[salah x4],pembahasan) ===== */
+const Q=[
+[0,'Barisan 2, 5, 10, 17, 26, ... Suku ke-7 adalah ...','50',['37','48','51','65'],'Pola Un = n² + 1. U7 = 49 + 1 = 50.'],
+[0,'Barisan 3, 7, 13, 21, 31, ... Suku ke-6 adalah ...','43',['41','45','47','49'],'Selisih berurutan 4,6,8,10, lalu 12. U6 = 31 + 12 = 43.'],
+[0,'Barisan 1, 1, 2, 3, 5, 8, ... (Fibonacci). Suku ke-10 adalah ...','55',['34','89','63','45'],'Setiap suku = jumlah dua suku sebelumnya: 13, 21, 34, 55. Jadi U10 = 55.'],
+[0,'Pola bilangan segitiga Un = n(n+1)/2. Banyak titik pada pola ke-12 adalah ...','78',['66','72','84','90'],'U12 = 12×13/2 = 78.'],
+[0,'Barisan 2, 6, 12, 20, 30, ... Suku ke-10 adalah ...','110',['100','90','120','132'],'Pola Un = n(n+1). U10 = 10×11 = 110.'],
+[1,'Barisan aritmetika dengan U3 = 11 dan U7 = 27. Suku ke-10 adalah ...','39',['35','37','41','43'],'U7 − U3 = 4b = 16 → b = 4. a = 11 − 8 = 3. U10 = 3 + 9×4 = 39.'],
+[1,'Pada barisan 5, 9, 13, ..., angka 85 adalah suku ke-...','21',['20','22','19','23'],'85 = 5 + (n−1)4 → n−1 = 20 → n = 21.'],
+[1,'Di antara 4 dan 34 disisipkan 5 bilangan sehingga membentuk barisan aritmetika. Bilangan ketiga yang disisipkan adalah ...','19',['14','24','29','9'],'Beda baru b = (34−4)/(5+1) = 5. Bilangan ketiga sisipan = suku ke-4 = 4 + 3×5 = 19.'],
+[1,'Pada barisan aritmetika, U4 + U8 = 48. Nilai U6 adalah ...','24',['12','20','28','36'],'U4 + U8 = 2·U6 (suku tengah). Jadi U6 = 24.'],
+[1,'Barisan aritmetika a = 7 dan b = 3. Suku pertama yang lebih dari 100 bernilai ...','103',['100','101','106','97'],'7 + 3(n−1) > 100 → n−1 > 31 → n = 33. U33 = 7 + 96 = 103.'],
+[2,'Jumlah 20 suku pertama deret 2 + 5 + 8 + ... adalah ...','610',['590','620','630','600'],'a=2, b=3. S20 = 10(4 + 19×3) = 10×61 = 610.'],
+[2,'Jumlah semua bilangan kelipatan 3 antara 1 dan 100 adalah ...','1683',['1650','1716','1584','1700'],'3, 6, ..., 99 → n = 33. S = 33/2 (3 + 99) = 33×51 = 1683.'],
+[2,'Jumlah n suku pertama suatu deret Sn = n² + 3n. Suku ke-10 adalah ...','22',['20','24','26','30'],'U10 = S10 − S9 = 130 − 108 = 22.'],
+[2,'Baris pertama kursi ada 12, baris berikutnya bertambah 2 kursi. Jumlah kursi pada 10 baris adalah ...','210',['200','220','230','190'],'S10 = 5(2×12 + 9×2) = 5×42 = 210.'],
+[2,'Deret 3 + 7 + 11 + ... + Un = 210. Banyak sukunya adalah ...','10',['8','9','12','14'],'Sn = n/2 (6 + 4(n−1)) = n(2n+1) = 210 → n = 10 (S10 = 10×21).'],
+[3,'Barisan geometri 3, 6, 12, ... Suku ke-8 adalah ...','384',['192','256','768','324'],'r = 2. U8 = 3×2⁷ = 384.'],
+[3,'Barisan geometri dengan U2 = 6 dan U5 = 162. Suku ke-4 adalah ...','54',['48','36','81','18'],'r³ = 162/6 = 27 → r = 3. U4 = U5/r = 54.'],
+[3,'Di antara 2 dan 162 disisipkan 3 bilangan positif sehingga membentuk barisan geometri. Jumlah ketiga bilangan itu adalah ...','78',['72','84','66','60'],'r⁴ = 81 → r = 3. Sisipan: 6, 18, 54. Jumlah = 78.'],
+[3,'Barisan geometri a = 5, r = 2. Bilangan 320 adalah suku ke-...','7',['6','8','9','5'],'5·2^(n−1) = 320 → 2^(n−1) = 64 = 2⁶ → n = 7.'],
+[3,'Suku ke-6 barisan 81, 27, 9, ... adalah ...','1/3',['1/9','1/27','3','1'],'r = 1/3. U6 = 81×(1/3)⁵ = 81/243 = 1/3.'],
+[4,'Jumlah 8 suku pertama deret 2 + 4 + 8 + ... adalah ...','510',['512','508','254','1022'],'Sn = a(rⁿ−1)/(r−1) = 2(256−1)/1 = 510.'],
+[4,'Jumlah 5 suku pertama deret 3 + 9 + 27 + ... adalah ...','363',['360','364','729','324'],'S5 = 3(3⁵−1)/2 = 3×242/2 = 363.'],
+[4,'Jumlah 6 suku pertama deret 64 + 32 + 16 + ... adalah ...','126',['127','124','128','120'],'r = 1/2 (<1): Sn = a(1−rⁿ)/(1−r) = 64(1−1/64)/(1/2) = 126.'],
+[4,'Hari pertama toko menjual 5 pak snack, hari berikutnya dua kali lipat hari sebelumnya. Total penjualan 7 hari adalah ... pak','635',['640','630','315','1270'],'S7 = 5(2⁷−1)/(2−1) = 5×127 = 635.'],
+[4,'Deret geometri a = 1, r = 3 berjumlah 1093. Banyak sukunya ...','7',['6','8','9','5'],'(3ⁿ−1)/2 = 1093 → 3ⁿ = 2187 = 3⁷ → n = 7.'],
+[5,'Jumlah tak hingga deret 24 + 12 + 6 + ... adalah ...','48',['36','32','40','24'],'r = 1/2. S∞ = 24/(1−1/2) = 48.'],
+[5,'Jumlah tak hingga deret 9 − 3 + 1 − ... adalah ...','27/4',['9/2','27/2','6','3'],'r = −1/3. S∞ = 9/(1+1/3) = 9×3/4 = 27/4.'],
+[5,'Deret geometri tak hingga berjumlah 12 dengan suku pertama 4. Rasionya adalah ...','2/3',['1/3','1/2','3/4','3/2'],'12 = 4/(1−r) → 1−r = 1/3 → r = 2/3.'],
+[5,'Bola dijatuhkan dari 10 m, memantul setinggi 3/4 tinggi sebelumnya. Panjang lintasan sampai berhenti adalah ... m','70',['40','60','80','50'],'Total = 10 + 2×(7,5/(1−3/4)) = 10 + 2×30 = 70.'],
+[5,'Deret 1 + (x−1) + (x−1)² + ... konvergen jika ...','0 < x < 2',['x < 0','x > 2','−1 < x < 1','x < 2'],'Konvergen jika |r| < 1 → |x−1| < 1 → 0 < x < 2.'],
+[6,'Tabungan bulan pertama Rp100.000, naik Rp20.000 tiap bulan. Total tabungan 12 bulan adalah ...','Rp2.520.000',['Rp2.400.000','Rp2.640.000','Rp2.280.000','Rp1.440.000'],'S12 = 6(2×100.000 + 11×20.000) = 6×420.000 = 2.520.000.'],
+[6,'Harga mesin kasir Rp8.000.000 menyusut 25% tiap tahun. Harga setelah 3 tahun adalah ...','Rp3.375.000',['Rp2.000.000','Rp3.000.000','Rp4.500.000','Rp3.750.000'],'r = 3/4. U = 8.000.000 × (3/4)³ = 8.000.000×27/64 = 3.375.000.'],
+[6,'Kardus disusun 15 di baris dasar, tiap baris atas berkurang 1 sampai 1 kardus. Total kardus adalah ...','120',['105','100','225','240'],'Deret 15+14+...+1 = 15×16/2 = 120.'],
+[6,'Penjualan hari ke-1 adalah 40 bungkus dan naik 5 tiap hari. Penjualan pertama kali ≥ 100 terjadi pada hari ke-...','13',['12','14','11','20'],'40 + 5(n−1) ≥ 100 → n−1 ≥ 12 → n = 13.'],
+[6,'Jumlah member aplikasi toko 500 dan menjadi dua kali lipat tiap jam. Setelah 4 jam jumlahnya ...','8.000',['4.000','2.500','16.000','2.000'],'U = 500×2⁴ = 8.000.'],
+[7,'Barisan aritmetika dengan U2 + U4 = 30. Nilai U3 adalah ...','15',['10','20','25','30'],'U2 + U4 = 2·U3 → U3 = 15.'],
+[7,'Tiga bilangan membentuk barisan aritmetika naik, jumlahnya 21 dan hasil kalinya 315. Bilangan terbesar adalah ...','9',['7','11','13','15'],'Bilangan tengah 7. (7−d)(7)(7+d) = 315 → 49−d² = 45 → d = 2. Terbesar = 9.'],
+[7,'Deret geometri tak hingga bersuku positif dengan U1 = 18 dan U3 = 2. Jumlah tak hingganya adalah ...','27',['54','36','24','81'],'r² = 2/18 = 1/9 → r = 1/3. S∞ = 18/(2/3) = 27.'],
+[7,'Deret aritmetika dengan S5 = 40 dan S10 = 155. Suku ke-20 adalah ...','59',['57','61','62','65'],'a+2b = 8 dan 2a+9b = 31 → b = 3, a = 2. U20 = 2 + 19×3 = 59.'],
+[7,'Tiga bilangan positif 4, x, 36 membentuk barisan geometri. Jumlah ketiganya adalah ...','52',['40','44','56','48'],'x² = 4×36 = 144 → x = 12. Jumlah = 4 + 12 + 36 = 52.']];
+const WN=['Number Patterns','Arithmetic Sequences','Arithmetic Series','Geometric Sequences','Geometric Series','Infinite Geometric Series','Applications','Math Master Checkout'];
+const FM=['Cari selisih/aturan antar suku, lalu tebak rumus Un.','Un = a + (n−1)b ; b = Un − U(n−1)','Sn = n/2 (2a+(n−1)b) = n/2 (a+Un) ; Un = Sn − S(n−1)','Un = a·r^(n−1) ; r = Un/U(n−1)','Sn = a(rⁿ−1)/(r−1) untuk r>1 ; Sn = a(1−rⁿ)/(1−r) untuk r<1','S∞ = a/(1−r) dengan |r|<1','Ubah soal cerita menjadi a, b / r, n lalu pilih rumus yang sesuai.','Identifikasi dulu jenis barisan/deret, baru pilih rumus.'];
+const TP=['Pola bisa bertingkat: lihat selisih dari selisih.','Suku tengah = rata-rata dua suku di sekitarnya; Ut = (a+Un)/2.','Beda tetap → aritmetika; jumlah = rata-rata suku × banyak suku.','Rasio tetap → geometri; sisipan: r = ᵏ⁺¹√(Un/U1).','Periksa nilai r dulu (r>1 atau r<1) sebelum memilih rumus.','Deret konvergen hanya jika −1<r<1.','Pertumbuhan tetap = aritmetika; persentase = geometri.','Bagi soal menjadi langkah kecil dan cek hasil akhir.'];
+const MAT=[
+['Pola Bilangan','Pola bilangan adalah susunan bilangan yang dibentuk menurut aturan tertentu.','Un = f(n). Contoh: persegi n², segitiga n(n+1)/2, persegi panjang n(n+1).','Barisan 2,6,12,20: Un = n(n+1) → U5 = 30.'],
+['Barisan Aritmetika','Barisan dengan selisih dua suku berurutan tetap (beda b).','Un = a + (n−1)b ; a = suku pertama, b = beda, n = nomor suku.','a=3, b=4 → U10 = 3 + 9×4 = 39.'],
+['Deret Aritmetika','Jumlah suku-suku barisan aritmetika.','Sn = n/2 (2a+(n−1)b) atau Sn = n/2 (a+Un).','1+2+...+100 → S = 100/2 × 101 = 5050.'],
+['Barisan Geometri','Barisan dengan perbandingan dua suku berurutan tetap (rasio r).','Un = a·r^(n−1) ; r = U2/U1.','a=2, r=3 → U4 = 2×27 = 54.'],
+['Deret Geometri','Jumlah suku-suku barisan geometri.','r>1: Sn = a(rⁿ−1)/(r−1) ; r<1: Sn = a(1−rⁿ)/(1−r).','2+4+8+16 → S4 = 2(16−1)/1 = 30.'],
+['Deret Geometri Tak Hingga','Deret geometri dengan suku tak berhingga. Konvergen jika |r|<1, divergen jika |r|≥1.','S∞ = a/(1−r), syarat −1<r<1.','8+4+2+... → S∞ = 8/(1/2) = 16.'],
+['Penerapan','Tabungan, pertumbuhan, penyusutan, susunan kursi, produksi, stok supermarket, penjualan.','Bunga tunggal/kenaikan tetap → aritmetika; persen/lipat → geometri.','Stok 200, turun 10%/hari → Un = 200(0,9)^(n−1).'],
+['Math Master Checkout','Gabungan semua konsep: kenali jenis, tulis a, b/r, n, lalu pilih rumus.','Aritmetika: Un, Sn. Geometri: Un, Sn, S∞.','Selalu cek apakah r atau b konstan.']];
+/* ===== UI HELPERS ===== */
+const scrs=['menu','avs'];function show(id){scrs.forEach(s=>$(s).classList.toggle('on',s==id));$('hud').style.display=$('bot').style.display=$('joy').style.display=$('mb').style.display='none';inGame=false;if(id=='menu'&&pvR)pvLoop=false;sfx('click')}
+function mod(h){$('mbx').innerHTML=h;$('modal').classList.add('on')}function unmod(){$('modal').classList.remove('on');if(typeof refreshStore=='function')refreshStore()}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+function ach(id,t){if(S.ach[id])return;S.ach[id]=1;sv();sfx('lvl');toast('🏆 Achievement: '+t)}
+function addXP(x){const o=lvl();S.xp+=x;if(lvl()>o){sfx('lvl');toast('⭐ Cashier Level UP! Lv.'+lvl())}}
+function hudUp(){$('hud').innerHTML=`<div>👩‍💼 ${S.name||'Kasir'}</div><div>Cashier Lv.${lvl()}</div><div>Store Lv.${slv()}</div><div>🪙 ${S.coins} MC</div><div>XP ${S.xp%100}/100</div><div>👥 ${S.served} served</div><div>😊 ${Math.min(100,60+S.served)}%</div><div id="qh">Quest: ${S.done&&Object.keys(S.done).length<40?'Selesaikan soal '+Object.keys(S.done).length+'/40':'Selesai! 🎓'}</div>`}
+/* ===== OPTIONS / MATERI ===== */
+function options(){mod(`<h2>OPTIONS</h2><div class="row"><button class="btn sm mn" onclick="howto()">Instruksi</button><button class="btn sm bl" onclick="materi(0)">Materi</button><button class="btn sm pk" onclick="S.music^=1;sv();options()">Musik: ${S.music?'ON':'OFF'}</button><button class="btn sm yl" onclick="S.sfx^=1;sv();options()">SFX: ${S.sfx?'ON':'OFF'}</button></div><p>Volume <input type="range" min="0" max="1" step=".05" value="${S.vol}" oninput="S.vol=+this.value;sv()"></p><div class="row"><button class="btn sm mn" onclick="gfx=!gfx;applyGfx();toast('Grafis: '+(gfx?'High':'Low'))">Grafis High/Low</button><button class="btn sm pe" onclick="sv();toast('Progress tersimpan ✔')">Save Progress</button><button class="btn sm pk" onclick="rst()">Reset Progress</button><button class="btn sm yl" onclick="certMaybe()">🎓 Sertifikat</button></div><p>Progress: ${Object.keys(S.done).length}/40 soal • Coins ${S.coins}</p><button class="btn sm" onclick="unmod()">TUTUP</button>`);au();sfx('click')}
+function rst(){mod(`<h2>Reset Progress?</h2><p>Semua data (avatar, coins, skill, progress) akan dihapus dan mulai dari awal.</p><button class="btn sm pk" onclick="localStorage.removeItem(K);S=def();sv();unmod();show('menu');toast('Progress direset')">YA, RESET</button><button class="btn sm" onclick="options()">BATAL</button>`)}
+function howto(){mod(`<h2>CARA BERMAIN</h2><p>PC: WASD/Panah gerak, Shift lari, Spasi lompat, E interaksi, drag mouse putar kamera.<br>HP: joystick, tombol ⬆ lompat, tombol E.<br>Dekati kasir saat pelanggan menunggu → START CHECKOUT → jawab 5 soal (60 detik/soal) → scan barang → pembayaran → dapat Mega Coins. Beli skill di Skill Shop untuk membantu menjawab.</p><button class="btn sm" onclick="options()">KEMBALI</button>`)}
+function materi(i){const m=MAT[i];mod(`<h2>World ${i+1}: ${m[0]}</h2><div class="row">${MAT.map((x,j)=>`<button class="btn sm ${j==i?'yl':''}" onclick="materi(${j})">${j+1}</button>`).join('')}</div><p><b>Pengertian:</b> ${m[1]}</p><p><b>Rumus:</b> ${m[2]}</p><p><b>Contoh & pembahasan:</b> ${m[3]}</p><p><b>Latihan singkat:</b> ${Q[i*5][1]}</p><button class="btn sm" onclick="this.insertAdjacentHTML('afterend','<p>Jawab: ${Q[i*5][2]} — ${Q[i*5][4]}</p>');this.remove()">Lihat Jawaban</button><button class="btn sm" onclick="unmod()">TUTUP</button>`)}
+/* ===== SKILL SHOP ===== */
+const SK=[['quick','⏱️','QUICK SCANNER',100,'+15 detik pada satu soal'],['smart','🧠','SMART CASHIER',120,'Hilangkan 1 pilihan salah'],['detect','🔎','NUMBER DETECTOR',150,'Petunjuk rumus sesuai soal'],['freeze','❄️','TIME FREEZE',150,'Hentikan timer 10 detik'],['memory','📝','SHOPPING MEMORY',100,'Tandai angka penting soal'],['second','🔁','SECOND CHANCE',200,'Kesempatan kedua 1x per sesi'],['fastc','⚡','FAST CHECKOUT',180,'Bonus coins jika benar <20 detik'],['expert','🎓','MATH EXPERT',200,'Petunjuk konsep tambahan']];
+function skillShop(){au();const h=SK.map(s=>{const o=S.skills[s[0]],e=S.eq[s[0]];return `<div class="card"><div style="font-size:30px">${s[1]}</div><b>${s[2]}</b><br>${s[4]}<br>${o?'<span style="color:green">OWNED</span>':'<span style="color:#c33">LOCKED</span>'} • ${s[3]} MC<br>${o?`<button class="btn sm ${e?'mn':'bl'}" onclick="eqSk('${s[0]}')">${e?'EQUIPPED':'EQUIP'}</button>`:`<button class="btn sm yl" onclick="buySk('${s[0]}')">BUY</button>`}</div>`}).join('');mod(`<h2>SKILL SHOP</h2><p>🪙 ${S.coins} Mega Coins</p><div class="row">${h}</div><button class="btn sm" onclick="unmod()">TUTUP</button>`);sfx('click')}
+function buySk(id){const s=SK.find(x=>x[0]==id);if(S.coins<s[3]){toast('Mega Coins tidak cukup!');sfx('bad');return}S.coins-=s[3];S.skills[id]=1;S.eq[id]=1;sv();sfx('coin');skillShop();hudUp()}
+function eqSk(id){S.eq[id]=S.eq[id]?0:1;sv();skillShop()}
+/* ===== AVATAR 3D ===== */
+const HN=['Long straight','Long wavy','Short','Bob','Ponytail','Twin tails','Curly','Bangs'],HC=[0x1b1b1b,0x5a3420,0xf2d36b,0xff8fb3,0xa8a8b0,0x9fd8ff,0xc9a8ff,0xa8f0cf],ON=['Classic uniform','Pink cashier','Blue cashier','Pastel uniform','Pro uniform','Manager outfit'],OC=[0x6fbf73,0xff8fb3,0x6ab8f0,0xd9c2ff,0x445577,0x7a4a8a],AN=['Ribbon','Clip','Glasses','Earrings','Name tag','Headband','Cute bag'];
+const M=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
+function mk(g,geo,c,x,y,z,p){const m=new THREE.Mesh(geo,c.isMaterial?c:M(c));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m}
+const SP=(r,w,h)=>new THREE.SphereGeometry(r,w||16,h||12),BX=(a,b,c)=>new THREE.BoxGeometry(a,b,c),CY=(a,b,h,s)=>new THREE.CylinderGeometry(a,b,h,s||12);
+let _dm;function dotM(){if(!_dm){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#f7d3dd';x.fillRect(0,0,64,64);x.fillStyle='#2a2a30';[[10,10],[42,16],[24,34],[52,48],[8,50]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill()});const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);_dm=new THREE.MeshStandardMaterial({map:t,roughness:.8})}return _dm}
+function mkChar(cf){const g=new THREE.Group(),sk=0xffe0cc,hc=HC[cf.hc],oc=OC[cf.out];
+mk(g,CY(.26,.3,.7),cf.out==1?dotM():oc,0,.85,0);mk(g,CY(.3,.4,.25),cf.out==1?0x6b7078:new THREE.Color(oc).multiplyScalar(.7),0,.58,0);
+g.legL=new THREE.Group();g.legR=new THREE.Group();g.legL.position.set(-.13,.55,0);g.legR.position.set(.13,.55,0);g.add(g.legL,g.legR);
+[g.legL,g.legR].forEach(l=>{mk(l,CY(.08,.08,.5),sk,0,-.25,0);mk(l,BX(.17,.1,.25),0x9a9aa0,0,-.52,.04)});
+g.armL=new THREE.Group();g.armR=new THREE.Group();g.armL.position.set(-.34,1.12,0);g.armR.position.set(.34,1.12,0);g.add(g.armL,g.armR);
+[g.armL,g.armR].forEach(a=>{mk(a,CY(.07,.07,.5),oc,0,-.22,0);mk(a,SP(.07),sk,0,-.5,0)});
+mk(g,SP(.37,24,18),sk,0,1.56,0);
+[-.14,.14].forEach(x=>{mk(g,SP(.075),0x6b4a32,x,1.55,.31);mk(g,SP(.025),0xffffff,x+.025,1.58,.38);mk(g,SP(.06,8,6),0xffb3c1,x*1.9,1.45,.28)});
+mk(g,BX(.07,.02,.02),0xd05070,0,1.44,.36);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.4,20,14,0,6.283,0,1.9),M(hc));cap.position.set(0,1.58,-.02);cap.castShadow=true;g.add(cap);
+const h=cf.hair;
+if(h==0||h==1||h==7)mk(g,BX(.78,h==1?1.1:.85,.22),hc,0,1.15,-.3);
+if(h==1)[-1,1].forEach(s=>{for(let k=0;k<5;k++)mk(g,SP(.13),hc,s*(.4+(k%2)*.04),1.35-k*.2,-.05)});
+if(h==3){mk(g,BX(.66,.35,.22),hc,0,1.4,-.24);[-1,1].forEach(s=>mk(g,BX(.1,.35,.4),hc,s*.32,1.4,-.1))}
+if(h==4){mk(g,SP(.12),hc,0,1.65,-.34);mk(g,CY(.07,.04,.5),hc,0,1.38,-.42)}
+if(h==5)[-1,1].forEach(s=>{mk(g,SP(.13),hc,s*.4,1.55,0);mk(g,CY(.08,.04,.5),hc,s*.42,1.28,0)});
+if(h==6)for(let i=0;i<10;i++){const a=i/10*6.28;mk(g,SP(.12),hc,Math.cos(a)*.32,1.5+Math.sin(i*2)*.05,Math.sin(a)*.32-.02)}
+if(h==7||h==2||h==3||h==1)mk(g,BX(.66,.16,.12),hc,0,1.82,.3);
+if(h==0||h==1||h==4||h==5||h==6)mk(g,BX(.5,.08,.1),hc,0,1.74,.24);
+cf.acc.forEach((on,i)=>{if(!on)return;
+if(i==0){mk(g,SP(.08),0xff6f9f,.22,1.78,.1);mk(g,SP(.08),0xff6f9f,.38,1.78,.1)}
+if(i==1){mk(g,SP(.07),0xff7fa8,-.3,1.8,.28);mk(g,SP(.07),0xff7fa8,-.22,1.8,.28)}
+if(i==2)[-.11,.11].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.08,.015,6,14),M(0x333333));t.position.set(x*1.3,1.56,.36);g.add(t)});
+if(i==3)[-.31,.31].forEach(x=>mk(g,SP(.04),0xffd700,x,1.4,0));
+if(i==4)mk(g,BX(.14,.08,.02),0xffffff,.1,1.05,.31);
+if(i==5){const t=new THREE.Mesh(new THREE.TorusGeometry(.33,.025,6,20,3.14),M(0xff8fb3));t.position.set(0,1.52,0);t.rotation.z=0;g.add(t)}
+if(i==6)mk(g,BX(.22,.2,.1),0xffb3cb,-.38,.85,.1)});
+if(cf.out==5)mk(g,BX(.08,.3,.02),0xff6f6f,0,1.0,.3);
+return g}
+let pvR,pvS,pvC,pvG,pvLoop=false,pvRot=0,drag=0,cfg;
+function avatarScr(){au();sfx('click');show('avs');cfg={hair:S.hair,hc:S.hc,out:S.out,acc:S.acc.slice()};
+if(!pvR){pvR=new THREE.WebGLRenderer({canvas:$('pv'),antialias:true,alpha:true});pvS=new THREE.Scene();pvC=new THREE.PerspectiveCamera(40,1,.1,50);pvS.add(new THREE.HemisphereLight(0xffffff,0xffd0e0,1.1));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(3,5,4);pvS.add(d);
+const c=$('pv');c.onmousedown=e=>drag=e.clientX;window.addEventListener('mouseup',()=>drag=0);c.onmousemove=e=>{if(drag){pvRot+=(e.clientX-drag)*.01;drag=e.clientX}};c.ontouchmove=e=>{pvRot+=.05};}
+$('zm').oninput=()=>{};pvLoop=true;avBuild();(function L(){if(!pvLoop)return;requestAnimationFrame(L);const c=$('pv'),w=c.clientWidth,h=c.clientHeight;pvR.setSize(w,h,false);pvC.aspect=w/h;pvC.updateProjectionMatrix();pvRot+=drag?0:.01;if(pvG)pvG.rotation.y=pvRot;pvC.position.set(0,1.2,+$('zm').value);pvC.lookAt(0,.95,0);pvR.render(pvS,pvC)})()}
+function avBuild(){if(pvG)pvS.remove(pvG);pvG=mkChar(cfg);pvS.add(pvG);const sel=(a,k,v)=>`<button class="btn sm ${cfg[k]==v?'yl':''}" onclick="cfg.${k}=${v};avBuild()">${a}</button>`;
+$('avc').innerHTML=`<b>Hairstyle</b><br>${HN.map((n,i)=>sel(n,'hair',i)).join('')}<br><b>Hair Color</b><br>${HC.map((c,i)=>`<button class="btn sm" style="background:#${c.toString(16).padStart(6,'0')};min-width:34px;height:34px" onclick="cfg.hc=${i};avBuild()"></button>`).join('')}<br><b>Outfit</b><br>${ON.map((n,i)=>sel(n,'out',i)).join('')}<br><b>Accessories</b><br>${AN.map((n,i)=>`<button class="btn sm ${cfg.acc[i]?'mn':''}" onclick="cfg.acc[${i}]=cfg.acc[${i}]?0:1;avBuild()">${n}</button>`).join('')}`}
+function saveAv(){Object.assign(S,{hair:cfg.hair,hc:cfg.hc,out:cfg.out,acc:cfg.acc});sv();toast('Avatar tersimpan ✔');sfx('ok')}
+/* ===== 3D WORLD ===== */
+let R,Sc,Cm,player,gfx=true,inGame=false,built=false,boxes=[],custs=[],mgr,arrow,doorL,doorR,st={};
+const keys={};let yaw=0,jx=0,jy=0,vy=0,py=0,clock=new THREE.Clock(),spawnT=0,ptz;
+const PAL=[0xff8fb3,0x8fd0ff,0xffe88a,0xa8f0cf,0xffd3b0,0xd9c2ff,0xff6f6f,0xffffff];
+function applyGfx(){if(R){R.shadowMap.enabled=gfx;R.setPixelRatio(gfx?Math.min(devicePixelRatio,2):1)}}
+function bx(w,h,d,c,x,y,z,col){const m=mk(Sc,BX(w,h,d),c,x,y,z);m.receiveShadow=true;if(col)boxes.push({x,z,w:w/2+.05,d:d/2+.05});return m}
+function shelf(x,z,len,rot,kind){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot||0;Sc.add(g);
+mk(g,BX(len,.15,.9),0xfff0d0,0,.08,0);mk(g,BX(len,2.2,.1),0xffd3e3,0,1.1,-.45);[-1,1].forEach(s=>mk(g,BX(.1,2.2,.9),0xffd3e3,s*len/2,1.1,0));
+for(let l=0;l<4;l++){const y=.35+l*.55;mk(g,BX(len,.06,.85),0xffffff,0,y,0);
+for(let i=0;i<len*2.4;i++){const c=PAL[(i*3+l*5+(kind||0))%8],px=-len/2+.25+i*.4;
+if(kind==1)mk(g,CY(.1,.1,.3),c,px,y+.18,.05);else if(kind==2){mk(g,BX(.3,.38,.04),c,px,y+.22,.2).rotation.x=-.3}else if(kind==3){mk(g,BX(.3,.3,.4),0xe6f6ff,px,y+.18,0).material.transparent=true;mk(g,SP(.1),c,px,y+.2,.1)}else mk(g,BX(.3,.28,.25),c,px,y+.17,.05)}}
+const a=Math.cos(rot||0),b=Math.sin(rot||0);boxes.push({x,z,w:Math.abs(a)*len/2+Math.abs(b)*.5,d:Math.abs(b)*len/2+Math.abs(a)*.5});return g}
+function buildWorld(){Sc=new THREE.Scene();Sc.background=new THREE.Color(0xcfeaff);Sc.fog=new THREE.Fog(0xcfeaff,30,70);
+R=new THREE.WebGLRenderer({canvas:$('c3'),antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;applyGfx();
+Cm=new THREE.PerspectiveCamera(60,1,.1,100);Sc.add(new THREE.HemisphereLight(0xffffff,0xffd9e8,.9));
+const dl=new THREE.DirectionalLight(0xfff4e0,.8);dl.position.set(8,18,10);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-20,right:20,top:20,bottom:-20});Sc.add(dl);
+const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#e9f5fd';x.fillRect(0,0,128,128);x.fillStyle='#bcdff3';x.fillRect(0,0,64,64);x.fillRect(64,64,64,64);const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(15,12);
+st.floorM=new THREE.MeshStandardMaterial({map:tx,roughness:.5});const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,24),st.floorM);fl.rotation.x=-1.57;fl.receiveShadow=true;Sc.add(fl);
+st.wallM=M(0xfff0d0);[[0,3,-12,30,6,.3],[-15,3,0,.3,6,24],[15,3,0,.3,6,24]].forEach(w=>mk(Sc,BX(w[3],w[4],w[5]),st.wallM,w[0],w[1],w[2]));
+[[-5,11.9,7],[5,11.9,7]].forEach(w=>mk(Sc,BX(w[2]*1.3,6,.3),st.wallM,w[0]*1.35,3,w[1]));
+mk(Sc,BX(30,.3,.3),0xff8fb3,0,5.8,11.8);mk(Sc,BX(30,.3,24),0xffffff,0,6,0).material.opacity=.0;
+for(let i=-1;i<=1;i+=2){const w=mk(Sc,BX(.1,2,3),0x9fd8ff,i*15.1,3,-3);w.material.transparent=true;w.material.opacity=.5}
+const sg=mk(Sc,BX(6,1,.2),0xffe88a,0,5,11.7);// welcome sign
+const sc=document.createElement('canvas');sc.width=256;sc.height=64;const sx=sc.getContext('2d');sx.fillStyle='#ffe88a';sx.fillRect(0,0,256,64);sx.fillStyle='#ff5f8f';sx.font='bold 30px monospace';sx.fillText('MEGA MART',34,42);sg.material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc)});
+[[-9,5.7],[0,5.7],[9,5.7]].forEach(p=>{const l=mk(Sc,BX(3,.1,.5),0xffffff,p[0],5.7,-3);l.material=new THREE.MeshBasicMaterial({color:0xffffee})});
+for(let i=0;i<4;i++){const pc=document.createElement('canvas');pc.width=pc.height=64;const px=pc.getContext('2d');px.fillStyle='#'+PAL[i].toString(16).padStart(6,'0');px.fillRect(0,0,64,64);px.font='34px sans-serif';px.fillText(['🍓','🥛','🍞','🍦'][i],12,44);mk(Sc,BX(1.6,1.6,.05),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc)}),-12+i*5,4.2,-11.8)}
+mk(Sc,CY(.5,.5,.1),0xffffff,13,4.5,-11.8).rotation.x=1.57;// clock
+// shelves
+[[-11,-10.8,6,0,0],[-4,-10.8,6,0,1],[-9.5,4,5,0,0],[-3,4,4,0,1],[-9,9,6,0,0],[11,8.5,5,0,2],[-14.3,-4,8,1.57,3],[-14.3,3,5,1.57,3]].forEach(a=>shelf(a[0],a[1],a[2],a[3],a[4]));
+// cashier counters
+for(let i=0;i<2;i++){const cz=-2,cx=7+i*0;if(i)break;bx(5,1,1.3,0x3f8fe8,cx,.5,cz,1);bx(5,.1,1.5,0xffffff,cx,1.05,cz);const cv2=mk(Sc,BX(2.4,.12,.9),0x555566,cx+1,1.12,cz+.0);
+mk(Sc,BX(.5,.5,.4),0xffffff,cx-1.6,1.4,cz-.3);mk(Sc,BX(.7,.5,.05),0x33334a,cx-1.6,1.75,cz-.3);const sc2=mk(Sc,BX(.5,.04,.2),0xff3355,cx-.2,1.14,cz);sc2.material=new THREE.MeshBasicMaterial({color:0xff3355});mk(Sc,BX(.4,.12,.3),0xdddddd,cx-2,1.15,cz+.1);}
+mk(Sc,BX(12,3.4,.2),0x3f8fe8,8,1.7,-11.75);
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#bfe3ff';x.strokeStyle='#6ab0f0';x.lineWidth=8;x.beginPath();for(let i=0;i<10;i++){const r=i%2?55:120,a=i*Math.PI/5-Math.PI/2;x.lineTo(128+r*Math.cos(a),130+r*Math.sin(a))}x.closePath();x.fill();x.stroke();x.fillStyle='#ff5f8f';x.font='italic bold 38px serif';x.textAlign='center';x.fillText('Mega',128,125);x.fillText('Mart',128,168);const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));p.position.set(8,3.6,-11.55);Sc.add(p)}
+{const f=new THREE.Group();f.position.set(-11.5,0,-1);mk(f,BX(3,.9,1.5),0xffffff,0,.45,0);mk(f,BX(3.02,.5,.05),0x3f8fe8,0,.55,.76);for(let i=0;i<7;i++){mk(f,SP(.2),PAL[i%8],-1.2+i*.4,1.05,(i%2)*.3-.15);mk(f,CY(0,.12,.3),0xe8b86a,-1.2+i*.4,.85,(i%2)*.3-.15)}Sc.add(f);boxes.push({x:-11.5,z:-1,w:1.6,d:.9})}
+[[4.4,0],[4.9,.3]].forEach(p=>mk(Sc,BX(.6,.3,.45),0xd9a050,p[0],.15,p[1]+1));
+for(let i=0;i<5;i++){mk(Sc,CY(.02,.02,.5),0xffffff,5.6+i*.45,1.4,-1.6);mk(Sc,SP(.16),PAL[i],5.6+i*.45,1.72,-1.6)}
+mgr=mkChar({hair:4,hc:1,out:5,acc:[1,0,0,1,1,0,0]});mgr.position.set(-2,0,9.5);Sc.add(mgr);
+st.fridge=bx(3,2.2,1,0xcfe9ff,-6,1.1,-8.5);st.fridge.visible=false;
+st.plant=new THREE.Group();mk(st.plant,CY(.3,.25,.5),0xff8fb3,0,.25,0);mk(st.plant,SP(.5),0x5ac26e,0,.9,0);st.plant.position.set(3,0,10.5);Sc.add(st.plant);
+st.lamp=new THREE.Group();mk(st.lamp,SP(.4),0xffee99,0,5.2,0).material=new THREE.MeshBasicMaterial({color:0xffee99});const pl=new THREE.PointLight(0xffeebb,.8,18);pl.position.y=5;st.lamp.add(pl);st.lamp.position.set(0,0,5);Sc.add(st.lamp);
+st.shelf=shelf(2.5,-6.5,4,0,0);
+doorL=mk(Sc,BX(2,3,.1),0x9fd8ff,-1,1.5,11.8);doorR=mk(Sc,BX(2,3,.1),0x9fd8ff,1,1.5,11.8);doorL.material.transparent=doorR.material.transparent=true;doorL.material.opacity=doorR.material.opacity=.5;
+arrow=new THREE.Mesh(new THREE.ConeGeometry(.3,.6,8),M(0xffe000));arrow.rotation.x=Math.PI;Sc.add(arrow);arrow.position.set(7,3,-3.6);arrow.visible=false;
+player=mkChar(S);player.position.set(7,0,-4);Sc.add(player);
+boxes.push({x:0,z:-12,w:20,d:.5});
+window.addEventListener('resize',rs);rs();built=true;refreshStore();loop()}
+function rs(){if(!R)return;R.setSize(innerWidth,innerHeight);Cm.aspect=innerWidth/innerHeight;Cm.updateProjectionMatrix()}
+const STORE=[['pfloor','🌸 Lantai Pink',150],['bwall','🪟 Wallpaper Biru',150],['nshelf','📚 Rak Baru',200],['plant','🪴 Tanaman Hias',80],['lamp','💡 Lampu Cantik',120],['fridge','🧊 Kulkas Display',250]];
+function applyStore(k,on){if(k=='pfloor')st.floorM.color.set(on?0xffc9dc:0xffffff);if(k=='bwall')st.wallM.color.set(on?0xbfe6ff:0xfff0d0);if(k=='nshelf')st.shelf.visible=on;if(k=='plant')st.plant.visible=on;if(k=='lamp')st.lamp.visible=on;if(k=='fridge')st.fridge.visible=on}
+function refreshStore(){if(!built)return;STORE.forEach(s=>applyStore(s[0],!!S.store[s[0]]));boxes.forEach(b=>{})}
+function storeShop(){mod(`<h2>STORE UPGRADE</h2><p>🪙 ${S.coins} MC</p><div class="row">${STORE.map(s=>`<div class="card">${s[1]}<br>${s[2]} MC<br>${S.store[s[0]]?'<b>OWNED</b>':`<button class="btn sm bl" onclick="applyStore('${s[0]}',1);toast('Preview aktif — lihat di belakang jendela ini')">PREVIEW</button><button class="btn sm yl" onclick="buySt('${s[0]}')">BUY</button>`}</div>`).join('')}</div><button class="btn sm" onclick="unmod()">TUTUP</button>`)}
+function buySt(k){const s=STORE.find(x=>x[0]==k);if(S.coins<s[2]){sfx('bad');toast('Coins kurang!');return}S.coins-=s[2];S.store[k]=1;sv();sfx('coin');addXP(15);hudUp();storeShop()}
+/* ===== CUSTOMERS ===== */
+const PR=[['🥛','Milk',8500],['🍞','Bread',12000],['🍫','Chocolate',15000],['🍎','Apples',22000],['🧃','Juice',9000],['🍪','Cookies',11000],['🧀','Cheese',24000],['🥚','Eggs',28000],['🍦','Ice Cream',13000],['🧴','Shampoo',27000],['🪥','Toothpaste',14000],['📰','Magazine',20000]];
+const CN=['Rina (Student)','Budi (Office)','Ibu Sari (Parent)','Mimi (Cute girl)','Kakek Anto (Elderly)','Dewi (Regular)','Tono (Student)','Lia (Office)'],CD=['Pagi yang cerah!','Semoga antreannya cepat ya!','Aku beli untuk anak-anak.','Kasirnya imut banget!','Pelan-pelan saja, Nak.','Seperti biasa ya!'];
+const SHP=[[-10,-7],[-3,-7],[-9,2],[-2,2],[3,-7]],DOOR=[0,12.5];
+function spawn(rd){if(custs.length>=5)return;const i=Math.floor(Math.random()*8),c=mkChar({hair:i%8,hc:Math.floor(Math.random()*8),out:i%2?3:2,acc:[i%2,0,i%3==0,0,0,0,0]});c.position.set(DOOR[0],0,DOOR[1]);Sc.add(c);
+const bk=mk(c,BX(.3,.2,.2),0xff8fb3,.4,.55,.15);const n=3+Math.floor(Math.random()*4),it=[];for(let k=0;k<n;k++)it.push(PR[Math.floor(Math.random()*PR.length)]);
+const path=[[2.5,7],[2.5,1]];for(let k=0;k<2;k++)path.push(SHP[Math.floor(Math.random()*5)]);
+custs.push({m:c,name:CN[i],say:CD[Math.floor(Math.random()*6)],items:it,path,state:rd?'wait':'shop',wait:0});if(rd){c.position.set(7,0,0);custs[custs.length-1].path=[]}sfx('door')}
+function qpos(i){return[7,0+i*1.3]}
+function updCust(dt){let qi=0;custs.forEach((c,idx)=>{const m=c.m;let tgt=null;
+if(c.state=='shop'){tgt=c.path[0];if(!tgt){c.state='queue'}}
+if(c.state=='queue'||c.state=='wait'){c.qi=qi++;tgt=qpos(c.qi)}
+if(c.state=='leave'){tgt=c.lp.length?c.lp[0]:null;if(!tgt){Sc.remove(m);c.dead=1;return}}
+if(c.state=='served'){c.state='leave';c.lp=[[2.5,3],[2.5,8],[0,13]]}
+if(tgt){const dx=tgt[0]-m.position.x,dz=tgt[1]-m.position.z,d=Math.hypot(dx,dz);if(d<.15){if(c.state=='shop'){c.wait+=dt;if(c.wait>2.5){c.wait=0;c.path.shift()}}else if(c.state=='leave')c.lp.shift();else if(c.state=='queue'&&c.qi==0)c.state='wait'}else{m.position.x+=dx/d*2.2*dt;m.position.z+=dz/d*2.2*dt;m.rotation.y=Math.atan2(dx,dz);anim(m,1,dt)}}else anim(m,0,dt)});
+custs=custs.filter(c=>!c.dead)}
+let at=0;function anim(m,sp,dt){at+=dt*.3;const s=Math.sin(performance.now()*.012)*sp*.7;m.legL.rotation.x=s;m.legR.rotation.x=-s;m.armL.rotation.x=-s*.8;m.armR.rotation.x=s*.8;if(sp==0){m.armL.rotation.x*=.8;m.armR.rotation.x*=.8}}
+function front(){return custs.find(c=>c.state=='wait')}
+/* ===== MAIN LOOP ===== */
+function blocked(x,z){for(const b of boxes)if(Math.abs(x-b.x)<b.w+.3&&Math.abs(z-b.z)<b.d+.3)return true;return Math.abs(x)>14.3||z>11.2||z<-11.3}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+if(inGame){try{let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,iz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-jy;
+const busy=$('modal').classList.contains('on');if(busy){ix=0;iz=0}
+const l=Math.hypot(ix,iz);if(l>0){ix/=Math.max(1,l);iz/=Math.max(1,l);const sp=(keys.shift?6:3.4)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),mx=(fx*iz+rx*ix)*sp,mz=(fz*iz+rz*ix)*sp;
+if(!blocked(player.position.x+mx,player.position.z))player.position.x+=mx;if(!blocked(player.position.x,player.position.z+mz))player.position.z+=mz;player.rotation.y=Math.atan2(mx,mz)}
+if(py<=0&&vy<=0)py=0;vy-=18*dt;py=Math.max(0,py+vy*dt);if(py==0&&vy<0)vy=0;player.position.y=py;anim(player,l>0?(keys.shift?1.6:1):0,dt);
+const f=front();arrow.visible=!!f&&!QS;arrow.position.y=3+Math.sin(performance.now()*.005)*.3;
+const p=$('prompt');if(f&&!busy&&!QS){p.style.display='block';p.innerHTML=`<button class="btn pk" onclick="serveNow()">🛎 START CHECKOUT (E)<br><small>${f.name} menunggu di kasir</small></button>`}else p.style.display='none';
+spawnT+=dt;if(spawnT>5){spawnT=0;spawn()}updCust(dt);
+let dn=1e9;[player,...custs.map(c=>c.m)].forEach(o=>dn=Math.min(dn,Math.hypot(o.position.x,o.position.z-12)));const op=dn<4?1.6:0;doorL.position.x+=((-1-op)-doorL.position.x)*.1;doorR.position.x+=((1+op)-doorR.position.x)*.1;
+const cd=7;Cm.position.lerp(new THREE.Vector3(player.position.x+Math.sin(yaw)*cd,player.position.y+4.2,player.position.z+Math.cos(yaw)*cd),.12);Cm.lookAt(player.position.x,1.2,player.position.z);mgr.rotation.y=Math.atan2(player.position.x-mgr.position.x,player.position.z-mgr.position.z);mgr.armR.rotation.z=Math.sin(performance.now()*.005)*.5-2.5;
+}catch(e){errT(e)}}R.render(Sc,Cm)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='shift')keys.shift=1;if(!inGame)return;if($('modal').classList.contains('on')){const n='12345'.indexOf(k),l='abcde'.indexOf(k),i=n>=0?n:l,o=document.querySelectorAll('#mbx .opt')[i];if(o&&i>=0&&!o.classList.contains('x')){o.click();return}}if(k==' '&&py==0){vy=7;e.preventDefault()}if(k=='e')act()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+function act(){if($('modal').classList.contains('on')){if(scanState)doScan();return}if(front()&&!QS)serveNow()}
+function serveNow(){const f=front();if(!f){toast('Belum ada pelanggan di kasir, tunggu sebentar...');return}player.position.set(7,0,-3.6);yaw=0;startCheckout()}
+let dr=0,dx0=0;const cvs=$('c3');cvs.onmousedown=e=>{dr=1;dx0=e.clientX};addEventListener('mouseup',()=>dr=0);addEventListener('mousemove',e=>{if(dr&&inGame){yaw-=(e.clientX-dx0)*.006;dx0=e.clientX}});
+cvs.ontouchstart=e=>{dx0=e.touches[e.touches.length-1].clientX};cvs.ontouchmove=e=>{const t=e.touches[e.touches.length-1];yaw-=(t.clientX-dx0)*.006;dx0=t.clientX};
+const jy_=$('joy');function jm(e){const t=e.touches[0],r=jy_.getBoundingClientRect(),x=(t.clientX-r.left-55)/45,y=(t.clientY-r.top-55)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=-y/l;jy_.firstChild.style.transform=`translate(${jx*30}px,${-jy*30}px)`;e.preventDefault()}
+jy_.ontouchstart=jm;jy_.ontouchmove=jm;jy_.ontouchend=()=>{jx=jy=0;jy_.firstChild.style.transform=''};
+$('mb').innerHTML='<button class="btn sm pk" style="font-size:18px" ontouchstart="if(py==0)vy=7">⬆</button><button class="btn sm bl" style="font-size:18px" onclick="act()">E</button>';
+/* ===== PLAY / TUTORIAL ===== */
+function play(){au();sfx('click');if(!S.name){mod(`<h2>Siapa namamu, kasir?</h2><input type="text" id="nm" maxlength="20" placeholder="Nama pemain"><br><br><button class="btn sm pk" onclick="const v=$('nm').value.trim();if(!v){toast('Isi nama dulu!');return}S.name=v;sv();unmod();play()">MULAI</button>`);return}
+if(!S.tut){intro();return}enter()}
+const TUT=['“Welcome to Mega Mart!” 🎀','“Your new adventure as a supermarket cashier starts today!”','“Serve customers, scan products, solve math challenges, and build your dream supermarket!”','🎁 WELCOME TO MEGA MART! “Here are 500 Mega Coins to help you start your cashier adventure!” (diberikan sekali).','1️⃣ Bergerak: WASD/Panah (HP: joystick). Shift lari, Spasi lompat, drag untuk kamera.','2️⃣ Dekati pelanggan yang antre dan berdiri di belakang meja kasir (panah kuning).','3️⃣ Pelanggan meletakkan keranjang belanja di conveyor.','4️⃣ Tekan START CHECKOUT atau E untuk memulai transaksi.','5️⃣ Jawab 5 soal Barisan & Deret, 60 detik per soal. Jawaban salah tetap dibahas!','6️⃣ Setelah CHECKOUT UNLOCKED, pilih barang lalu tekan SCAN / E ke scanner.','7️⃣ Selesaikan pembayaran (Cash/Card/Digital) dan beri struk.','8️⃣ Kamu mendapat Mega Coins + XP dari transaksi, jawaban benar, dan kecepatan.','9️⃣ Beli skill di Skill Shop (menu / tombol bawah) untuk membantu menjawab.','🔟 Kembangkan supermarket dengan Store Upgrade. Sekarang pelajari dulu materi Barisan dan Deret!'];
+function intro(i=0){mod(`<div class="face">👩‍💼</div><h2>Manager Mega Mart</h2><p>${TUT[i]}</p><small>This Game by Devina Najmi — 12.1</small><br><button class="btn sm pk" onclick="${i<TUT.length-1?`intro(${i+1})`:'S.tut=1;sv();materi(0);sfx(\'click\')'}">LANJUT ▶</button>`);sfx('click');if(i==TUT.length-1)document.querySelector('#mbx button').onclick=()=>{S.tut=1;sv();unmod();enter()}}
+function enter(){show(null);$('menu').classList.remove('on');if(!built)buildWorld();else{player.parent.remove(player);player=mkChar(S);Sc.add(player);player.position.set(7,0,-4)}
+if(built&&player){const p=player.position;if(!p.x&&!p.z)player.position.set(7,0,-4)}
+QS=null;scanState=null;clearInterval(qT);custs.forEach(c=>{if(c.state=='busy')c.state='wait'});yaw=0;inGame=true;$('hud').style.display='flex';$('bot').style.display='flex';if('ontouchstart' in window){$('joy').style.display='block';$('mb').style.display='block'}
+$('bot').innerHTML=`<button class="btn sm pk" onclick="serveNow()">🛎 Layani</button><button class="btn sm bl" onclick="skillShop()">🎒 Skill</button><button class="btn sm yl" onclick="storeShop()">🏬 Store</button><button class="btn sm pk" onclick="minis()">🎮 Combine</button><button class="btn sm mn" onclick="materi(0)">📖 Materi</button><button class="btn sm pe" onclick="options()">⚙ Menu</button><button class="btn sm" onclick="show('menu')">🏠 Exit</button>`;hudUp();spawn(1);au();toast('Pelanggan sudah menunggu di kasir! Tekan START CHECKOUT')}
+/* ===== CHECKOUT / QUIZ ===== */
+let QS=null,qT=null,scanState=null;
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startCheckout(){const c=front();if(!c||QS)return;au();sfx('click');c.state='busy';let ids=Q.map((_,i)=>i).filter(i=>S.done[i]==undefined).slice(0,5);if(ids.length<5)ids=ids.concat(shuf(Q.map((_,i)=>i).filter(i=>!ids.includes(i))).slice(0,5-ids.length));
+QS={c,ids,i:0,ok:0,bad:0,t0:Date.now(),used:{},sc:false,coin:0};nextQ()}
+function nextQ(){if(QS.i>=5){unlocked();return}const id=QS.ids[QS.i],q=Q[id];QS.q=q;QS.opts=shuf([q[2],...q[3]]);QS.t=60;QS.frozen=0;QS.qt0=Date.now();QS.tries=0;QS.hint='';drawQ();clearInterval(qT);qT=setInterval(()=>{if(QS.frozen>0){QS.frozen-=.1;return}QS.t-=.1;const b=$('qb');if(b)b.style.width=Math.max(0,QS.t/60*100)+'%';const tt=$('qtt');if(tt)tt.textContent=Math.ceil(QS.t)+'s';if(QS.t<=0){clearInterval(qT);answer(-1)}},100)}
+function drawQ(){const q=QS.q;let txt=q[1];if(QS.mem)txt=txt.replace(/(\d+[\d.,\/]*)/g,'<b style="color:#e0387a;background:#ffe88a">$1</b>');
+const sk=SK.filter(s=>S.eq[s[0]]&&['quick','smart','detect','freeze','memory','expert'].includes(s[0])).map(s=>`<button class="btn sm ${QS.used[s[0]]&&!QS.sk_q?'':'bl'}" ${QS.used[s[0]]?'disabled':''} onclick="useSk('${s[0]}')">${s[1]} ${s[2]}</button>`).join('');
+mod(`<div class="row"><b>World ${q[0]+1}: ${WN[q[0]]}</b><span>Soal ${QS.i+1}/5</span><span>🧑 ${QS.c.name}</span></div><div class="bar"><i id="qb" style="width:${QS.t/60*100}%"></i></div><b id="qtt">${Math.ceil(QS.t)}s</b><p>${txt}</p>${QS.hint?`<p style="background:#e8f6ff;padding:6px">${QS.hint}</p>`:''}${QS.opts.map((o,i)=>`<button class="opt ${QS.rm&&QS.rm.includes(o)?'x':''}" onclick="answer(${i})">${'ABCDE'[i]}. ${o}</button>`).join('')}<div class="row">${sk}</div>`)}
+function useSk(k){if(QS.used[k])return;QS.used[k]=1;sfx('click');const q=QS.q;
+if(k=='quick')QS.t+=15;if(k=='freeze')QS.frozen=10;if(k=='memory')QS.mem=1;
+if(k=='smart'){const w=shuf(q[3].filter(x=>QS.opts.includes(x)&&!(QS.rm||[]).includes(x)))[0];QS.rm=(QS.rm||[]).concat(w)}
+if(k=='detect')QS.hint='🔎 Rumus: '+FM[q[0]];if(k=='expert')QS.hint=(QS.hint?QS.hint+'<br>':'')+'🎓 Konsep: '+TP[q[0]];
+drawQ()}
+function answer(i){clearInterval(qT);const q=QS.q,id=QS.ids[QS.i],ok=i>=0&&QS.opts[i]==q[2],el=(Date.now()-QS.qt0)/1000;
+if(!ok&&i>=0&&S.eq.second&&S.skills.second&&!QS.sc){QS.sc=true;QS.rm=(QS.rm||[]).concat(QS.opts[i]);toast('🔁 Second Chance! Coba lagi');sfx('click');QS.t=Math.max(QS.t,15);drawQ();qT=setInterval(()=>{QS.t-=.1;const b=$('qb');if(b)b.style.width=Math.max(0,QS.t/60*100)+'%';const tt=$('qtt');if(tt)tt.textContent=Math.ceil(QS.t)+'s';if(QS.t<=0){clearInterval(qT);answer(-1)}},100);return}
+if(S.done[id]==undefined)S.done[id]=ok?1:0;S.hist.push([id,ok?1:0]);if(S.hist.length>200)S.hist.shift();
+if(ok){QS.ok++;let b=0;if(S.eq.fastc&&S.skills.fastc&&el<20){b=15;QS.coin+=b}addXP(10);sfx('ok');ach('first','First Checkout');if(S.eq.fastc&&el<20)ach('fast','Fast Scanner');
+mod(`<div class="face">😄⭐</div><div class="ban" style="color:#2fa86a">CORRECT!</div><p>${q[4]}</p>${b?`<p>⚡ Fast bonus +${b} MC</p>`:''}<button class="btn sm mn" onclick="QS.i++;nextQ()">LANJUT ▶</button>`)}
+else{QS.bad++;sfx('bad');const ex=['😮','😕','🤔','🥺','💪'][Math.floor(Math.random()*5)],dl=['Oops! Let’s try another calculation!','Not quite right, cashier!','Let’s check the sequence again!','Don’t worry! You can do better!'][Math.floor(Math.random()*4)];
+mod(`<div class="shake"><div class="face">👩‍💼${ex}</div><div class="ban" style="color:#e0387a">WRONG ANSWER!</div></div><p><b>${dl}</b></p><p>${i<0?'⏰ Waktu habis. ':''}Jawaban benar: <b>${q[2]}</b></p><p>${q[4]}</p><button class="btn sm pk" onclick="QS.i++;nextQ()">LANJUT ▶</button>`)}
+sv()}
+function unlocked(){sfx('ok');mod(`<div class="ban" style="color:#2fa86a">CHECKOUT UNLOCKED!</div><p>Benar ${QS.ok}, Salah ${QS.bad}. Saatnya memindai belanjaan ${QS.c.name}!</p><button class="btn sm pk" onclick="scanStart()">MULAI SCAN ▶</button>`)}
+/* ===== SCAN ===== */
+function scanStart(){const c=QS.c;scanState={items:c.items.map((x,i)=>({x,d:0,i})),sel:null,tot:0,n:0,t0:Date.now()};drawScan()}
+function drawScan(){const s=scanState;mod(`<h2>🛒 Scan Barang — ${QS.c.name}</h2><p><small>Pilih barang di conveyor, tekan SCAN (atau E).</small></p><div>${s.items.map(o=>`<div class="it ${o.d?'dn':''} ${s.sel===o.i?'sel':''}" onclick="scanState.sel=${o.i};sfx('pick');drawScan()"><div style="font-size:30px">${o.x[0]}</div>${o.x[1]}<br>▮▯▮▮▯▮▮<br>${rp(o.x[2])}</div>`).join('')}</div><div class="laser" id="lz"></div><div style="background:#223;color:#7fff9f;padding:8px;border-radius:6px">🖥 TOTAL: ${rp(s.tot)} • ${s.n}/${s.items.length} item<br>${s.items.filter(o=>o.d).map(o=>o.x[0]+o.x[1]).join(', ')}</div><button class="btn pk" onclick="doScan()">SCAN (E)</button>`)}
+function doScan(){const s=scanState;if(!s)return;let o=s.items.find(x=>x.i===s.sel&&!x.d)||s.items.find(x=>!x.d);if(!o){return}const lz=$('lz');if(lz){lz.style.width='100%'}sfx('beep');o.d=1;s.tot+=o.x[2];s.n++;s.sel=null;setTimeout(()=>{if(s.n>=s.items.length)payment();else drawScan()},380)}
+function payment(){const s=scanState;scanState=null;sfx('ok');mod(`<div class="ban" style="color:#2fa86a">PAYMENT COMPLETE?</div><p>Total: <b>${rp(s.tot)}</b>. Pilih metode pembayaran pelanggan:</p><button class="btn sm yl" onclick="pay('Cash',${s.tot})">💵 Cash</button><button class="btn sm bl" onclick="pay('Card',${s.tot})">💳 Card</button><button class="btn sm mn" onclick="pay('Digital',${s.tot})">📱 Digital</button>`);QS.s=s}
+function pay(m,tot){sfx('coin');const q=QS,sec=Math.round((Date.now()-q.t0)/1000),sc=Math.round(q.ok/5*100);let coins=25+q.ok*12+q.coin+(sec<150?15:0)+(sc==100?20:0);S.coins+=coins;S.served++;S.ok=(S.ok||0);addXP(20);sfx('lvl');q.c.state='served';
+S.hist.push(['tx',sc,coins]);if(sc==100)ach('smart','Smart Cashier');if(sc>=80)ach('star','Math Star');if(S.served>=3)ach('fav','Customer Favorite');if(S.served>=10)ach('exp','Supermarket Expert');if(Object.keys(S.done).length>=40)ach('master','Master Cashier');sv();hudUp();
+const rc=q.s.items.map(o=>`${o.x[0]} ${o.x[1]} ..... ${rp(o.x[2])}`).join('<br>');
+mod(`<div class="ban" style="color:#ff5f8f">CHECKOUT COMPLETED!</div><div class="face">😊🧾</div><div style="background:#fff;border:2px dashed #888;padding:8px;font-family:monospace"><b>MEGA MART</b> — STRUK<br>${rc}<br>—————<br>TOTAL ${rp(tot)}<br>Bayar: ${m}</div><p>✅ Benar: ${q.ok} • ❌ Salah: ${q.bad}<br>Nilai: <b>${sc}</b> • Waktu: ${sec} dtk<br>🪙 +${coins} Mega Coins<br>👥 Pelanggan dilayani: ${S.served}</p><button class="btn sm pk" onclick="QS=null;unmod();certMaybe(1)">PELANGGAN BERIKUTNYA ▶</button>`)}
+/* ===== MINIGAMES ===== */
+const MG=[['Arrange the Products','🥛','🥛🧃☕','Tap semua minuman'],['Stock the Shelves','🍪','🍪🍫🍬','Tap semua snack'],['Match the Barcode','▮▮','📟🏷️','Tap scanner/label'],['Organize the Shopping Basket','🍎','🍎🍌🥕','Tap buah & sayur'],['Fast Checkout','🪙','🪙💵','Tap uang'],['Product Sorting','🧴','🧴🧼🪥','Tap perlengkapan mandi']];
+function minis(){mod(`<h2>LET'S COMBINE!</h2><div class="row">${MG.map((m,i)=>`<div class="card"><b>${m[0]}</b><br><small>Tujuan: ${m[3]}. 15 detik, reward = skor×4 MC</small><br><button class="btn sm pk" onclick="mgPlay(${i})">MAIN</button></div>`).join('')}</div><button class="btn sm" onclick="unmod()">TUTUP</button>`)}
+let mgT;function mgPlay(i){const m=MG[i],tg=[...m[2].match(/\p{Extended_Pictographic}\uFE0F?|▮▮/gu)],oth=['🚗','⚽','📚','🎈','🔧','🧸'];let sc=0,t=15;const gen=()=>Array.from({length:16},()=>Math.random()<.45?tg[Math.floor(Math.random()*tg.length)]:oth[Math.floor(Math.random()*oth.length)]);let g=gen();
+const dr=()=>mod(`<h2>${m[0]}</h2><p>${m[3]} • ⏱ <b id="mt">${t}</b>s • Skor <b id="ms">${sc}</b></p><div class="cg">${g.map((e,k)=>`<button onclick="mgTap(${k})">${e}</button>`).join('')}</div>`);
+window.mgTap=k=>{if(tg.includes(g[k])){sc++;sfx('pick')}else{sc=Math.max(0,sc-1);sfx('bad')}g[k]=Math.random()<.5?tg[Math.floor(Math.random()*tg.length)]:oth[Math.floor(Math.random()*oth.length)];dr()};dr();clearInterval(mgT);mgT=setInterval(()=>{t--;const e=$('mt');if(e)e.textContent=t;if(t<=0){clearInterval(mgT);const r=sc*4;S.coins+=r;addXP(sc);sv();hudUp();sfx('coin');mod(`<h2>Selesai!</h2><p>Skor ${sc} → +${r} Mega Coins 🪙</p><button class="btn sm pk" onclick="minis()">LAGI</button><button class="btn sm" onclick="unmod()">TUTUP</button>`)}},1000)}
+/* ===== CERTIFICATE ===== */
+function certMaybe(auto){if(Object.keys(S.done).length<40){if(!auto)toast('Selesaikan semua 40 soal utama dulu ('+Object.keys(S.done).length+'/40)');return}
+const ok=Object.values(S.done).filter(v=>v).length;if(!S.cert)S.cert=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});sv();
+mod(`<div class="ban" style="color:#ff5f8f">CONGRATULATIONS!<br>YOU ARE A MASTER CASHIER!</div><canvas id="cc" width="1100" height="780" style="width:100%;border:3px solid #5a3a4a"></canvas><button class="btn sm pk" onclick="dlCert()">DOWNLOAD CERTIFICATE</button><button class="btn sm bl" onclick="prCert()">PRINT CERTIFICATE</button><button class="btn sm yl" onclick="localStorage.removeItem(K);S=def();sv();unmod();show('menu')">PLAY AGAIN</button><button class="btn sm" onclick="unmod()">TUTUP</button>`);drawCert($('cc'),ok)}
+function drawCert(c,ok){const x=c.getContext('2d'),bad=40-ok,sc=Math.round(ok/40*100);x.fillStyle='#fff8ee';x.fillRect(0,0,1100,780);x.strokeStyle='#ff8fb3';x.lineWidth=14;x.strokeRect(25,25,1050,730);x.strokeStyle='#8fd0ff';x.lineWidth=5;x.strokeRect(50,50,1000,680);
+x.textAlign='center';x.fillStyle='#ff5f8f';x.font='bold 54px Georgia';x.fillText('CERTIFICATE OF COMPLETION',550,150);x.font='40px sans-serif';x.fillText('🛒  ⭐  🧮  ⭐  🛒',550,215);
+x.fillStyle='#5a3a4a';x.font='24px Georgia';x.fillText('This certificate is proudly presented to:',550,275);x.font='bold 56px Georgia';x.fillStyle='#4a90c2';x.fillText(S.name,550,350);
+x.fillStyle='#5a3a4a';x.font='24px Georgia';x.fillText('For successfully completing:',550,400);x.font='bold 32px Georgia';x.fillText('MEGA MART — MY LITTLE SUPERMARKET',550,445);x.font='22px Georgia';x.fillText('Mathematics Grade XII — Sequences and Series Learning Adventure',550,485);
+x.font='18px Georgia';x.fillText('Number Patterns • Arithmetic Sequences & Series • Geometric Sequences & Series',550,525);x.fillText('Infinite Geometric Series • Applications • Mixed Mathematics Challenges',550,550);
+x.font='bold 24px Georgia';x.fillText(`Total Nilai: ${sc}   |   Benar: ${ok}   |   Salah: ${bad}   |   Tanggal: ${S.cert}`,550,610);
+x.font='italic 38px cursive';x.fillText('Manager Mega Mart',250,700);x.font='16px Georgia';x.fillText('Signature',250,720);x.font='20px Georgia';x.fillText('Credit: Devina Najmi — 12.1',800,700);x.fillText('🧮',800,730)}
+function dlCert(){const c=document.createElement('canvas');c.width=1100;c.height=780;drawCert(c,Object.values(S.done).filter(v=>v).length);const a=document.createElement('a');a.download='Sertifikat_MegaMart_'+S.name+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+function prCert(){const c=document.createElement('canvas');c.width=1100;c.height=780;drawCert(c,Object.values(S.done).filter(v=>v).length);const w=window.open('');if(!w){toast('Izinkan pop-up untuk print');return}w.document.write(`<img src="${c.toDataURL()}" style="width:100%" onload="print()">`)}
+function errT(e){console.error(e);const t=$('toast');t.textContent='⚠ '+(e.message||e);t.style.display='block'}
+addEventListener('error',e=>errT(e));
+setInterval(()=>{if(!inGame||!built)return;try{const f=front(),m=$('modal').classList.contains('on'),p=$('prompt');if(f&&!m&&!QS){p.style.display='block';p.innerHTML=`<button class="btn pk" onclick="serveNow()">🛎 START CHECKOUT (E)<br><small>${f.name} menunggu di kasir</small></button>`;if(!f.pop){f.pop=1;mod(`<div class="face">🧑🛒</div><h2>${f.name} sudah di kasir!</h2><p>Tekan tombol di bawah: jawab 5 soal Barisan & Deret, lalu scan barangnya.</p><button class="btn pk" onclick="unmod();serveNow()">🛎 LAYANI SEKARANG</button><button class="btn sm" onclick="unmod()">Nanti</button>`)}}else p.style.display='none'}catch(e){errT(e)}},300);
+addEventListener('pointerdown',()=>au(),{once:true});
+</script></body></html>
